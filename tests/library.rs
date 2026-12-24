@@ -201,3 +201,29 @@ fn refuses_to_judge_lost_lessons() {
     let file = File::parse(ARCHIVE).unwrap();
     let _ = judge(&file.problem, vec![]);
 }
+
+/// When only fixed lessons are in the way, the search leaves the conflict and does not move them.
+#[test]
+fn lessons_with_a_fixed_time_never_move() {
+    let with_time = |archive: String, event: &str, time: &str| {
+        let resources = archive
+            .find(&format!("<Event Id=\"{event}\">"))
+            .and_then(|e| archive[e..].find("<Resources>").map(|r| e + r));
+        let mut archive = archive;
+        archive.insert_str(resources.unwrap(), &format!("<Time Reference=\"{time}\"/>"));
+        archive
+    };
+    // the teacher of C1-Maths is busy all week with fixed lessons
+    let extra = "<Event Id=\"Extra\"><Name>Extra</Name><Duration>3</Duration>\
+                 <Resources><Resource Reference=\"T1\"/></Resources></Event></Events>";
+    let archive =
+        with_time(ARCHIVE.replace("</Events>\n<Constraints>", &format!("{extra}\n<Constraints>")), "Extra", "Tu1");
+    let file = File::parse(&with_time(archive, "C2-Maths", "Mo2")).unwrap();
+    let problem = &file.problem;
+    let timetable = solve(problem, &Options { seconds: 1.5, threads: 4, seed: 1 });
+    assert!(timetable.cost.mandatory > 0);
+    for (e, event) in problem.events.iter().enumerate().filter(|(_, event)| event.fixed_time.is_some()) {
+        let starts: Vec<_> = timetable.lessons.iter().filter(|l| l.event == e).map(|l| l.start).collect();
+        assert_eq!(starts, [event.fixed_time], "{}", event.id);
+    }
+}
