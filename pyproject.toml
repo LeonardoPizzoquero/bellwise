@@ -1,0 +1,66 @@
+[project]
+name = "bellwise"
+dynamic = ["version"]
+description = "School timetables in about a minute, from FET and XHSTT files. A fast search in Rust with a Python package, a command and an MCP server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["timetable", "timetabling", "school", "scheduling", "optimization", "fet", "xhstt", "mcp", "ai-agents"]
+authors = [{ name = "Leonardo Pizzoquero" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Rust",
+  "Topic :: Education",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+
+[project.urls]
+Homepage = "https://github.com/LeonardoPizzoquero/bellwise"
+Repository = "https://github.com/LeonardoPizzoquero/bellwise"
+Issues = "https://github.com/LeonardoPizzoquero/bellwise/issues"
+
+[project.scripts]
+bellwise = "bellwise.cli:main"
+
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "python/Cargo.toml"
+python-source = "python"
+module-name = "bellwise._bellwise"
+strip = true
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["python"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "B", "UP", "SIM", "C4", "PT", "RUF", "PL"]
+ignore = ["PLR2004", "PLR0913"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["python/bellwise"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["bellwise.mcp_server"]
+disallow_untyped_decorators = false

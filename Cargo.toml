@@ -1,0 +1,37 @@
+[workspace]
+members = ["python"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["Leonardo Pizzoquero"]
+license = "MIT"
+repository = "https://github.com/LeonardoPizzoquero/bellwise"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[package]
+name = "bellwise"
+description = "School timetables in about a minute: reads FET and XHSTT files and keeps improving the timetable instead of stopping at the first one that works"
+keywords = ["timetable", "school", "scheduling", "optimization", "cli"]
+categories = ["algorithms", "command-line-utilities"]
+include = ["src/**", "tests/**", "Cargo.toml", "README.md", "LICENSE"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+roxmltree = "0.20"
+
+[lints]
+workspace = true
+
+[profile.release]
+codegen-units = 1
+lto = "fat"

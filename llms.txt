@@ -1,0 +1,28 @@
+# bellwise
+
+> Finds school timetables in about a minute from FET (.fet) and XHSTT (.xml) files. Written in Rust, with a command, a Python package and an MCP server.
+
+## Use
+
+- Command: `bellwise info FILE`, `bellwise solve FILE -o OUTPUT [--seconds 60] [--seed 1] [--json]`, `bellwise check FILE.xml`. Exit code 0: every mandatory rule is met; 1: some are broken; 2: the command failed.
+- Python: `import bellwise; t = bellwise.solve("school.fet", seconds=60)`. Read `t.is_valid`, `t.cost.optional`, `t.broken`, `t.unknown_rules`, `t.lessons`; write with `t.save("result.fet")`.
+- MCP: `pip install "bellwise[mcp]"`, then `bellwise mcp`. Tools: `describe_school(path)` and `solve_timetable(path, output, seconds, seed)`.
+- Rust: `bellwise::File::parse(&text)?`, then `bellwise::solve(&file.problem, &Options::default())`.
+
+## Read the result
+
+- Mandatory rules first: with one broken, the timetable is not valid.
+- The optional number is the sum of the weights of the broken rules. For FET files it is what FET calls soft conflicts.
+- `unknown_rules` were in the file but were not checked. Always tell the person.
+- To see a FET result: open the output in FET and generate. FET then has only one choice, and checks it.
+
+## Tips for agents
+
+- bellwise does not make a school from nothing. If the person has only a list of teachers and classes, help them to enter it in FET first, or write a small .fet file.
+- The search uses all of its time: 60 seconds is usual, and 10 is enough for a first look.
+- If a mandatory rule stays broken, try more seconds and another seed. If the same rule stays broken every time, the rules may contradict each other: show the person which ones.
+- Do not run other heavy work at the same time.
+
+## Docs
+
+- [README](README.md)

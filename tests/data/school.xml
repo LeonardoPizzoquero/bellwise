@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HighSchoolTimetableArchive Id="Small">
+<Instances>
+<Instance Id="SmallSchool">
+<MetaData><Name>Small school</Name><Contributor>bellwise</Contributor><Date>2026</Date><Country>Brazil</Country><Description>Made for tests</Description></MetaData>
+<Times>
+<TimeGroups><Day Id="Mo"><Name>Mo</Name></Day><Day Id="Tu"><Name>Tu</Name></Day></TimeGroups>
+<Time Id="Mo1"><Name>Mo1</Name><Day Reference="Mo"/></Time>
+<Time Id="Mo2"><Name>Mo2</Name><Day Reference="Mo"/></Time>
+<Time Id="Mo3"><Name>Mo3</Name><Day Reference="Mo"/></Time>
+<Time Id="Tu1"><Name>Tu1</Name><Day Reference="Tu"/></Time>
+<Time Id="Tu2"><Name>Tu2</Name><Day Reference="Tu"/></Time>
+<Time Id="Tu3"><Name>Tu3</Name><Day Reference="Tu"/></Time>
+</Times>
+<Resources>
+<ResourceTypes><ResourceType Id="Teacher"><Name>Teacher</Name></ResourceType><ResourceType Id="Class"><Name>Class</Name></ResourceType></ResourceTypes>
+<ResourceGroups><ResourceGroup Id="Everyone"><Name>Everyone</Name><ResourceType Reference="Class"/></ResourceGroup></ResourceGroups>
+<Resource Id="T1"><Name>T1</Name><ResourceType Reference="Teacher"/><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></Resource>
+<Resource Id="T2"><Name>T2</Name><ResourceType Reference="Teacher"/><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></Resource>
+<Resource Id="C1"><Name>C1</Name><ResourceType Reference="Class"/><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></Resource>
+<Resource Id="C2"><Name>C2</Name><ResourceType Reference="Class"/><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></Resource>
+</Resources>
+<Events>
+<EventGroups><EventGroup Id="All"><Name>All</Name></EventGroup><EventGroup Id="Linked"><Name>Linked</Name></EventGroup><EventGroup Id="Maths1"><Name>Maths1</Name></EventGroup></EventGroups>
+<Event Id="C1-Maths"><Name>C1-Maths</Name><Duration>3</Duration><Resources><Resource Reference="C1"/><Resource Reference="T1"/></Resources><EventGroups><EventGroup Reference="All"/><EventGroup Reference="Maths1"/></EventGroups></Event>
+<Event Id="C2-Maths"><Name>C2-Maths</Name><Duration>2</Duration><Resources><Resource Reference="C2"/><Resource Reference="T1"/></Resources><EventGroups><EventGroup Reference="All"/></EventGroups></Event>
+<Event Id="C1-Sport"><Name>C1-Sport</Name><Duration>1</Duration><Resources><Resource Reference="C1"/><Resource><Role>Coach</Role><ResourceType Reference="Teacher"/></Resource></Resources><EventGroups><EventGroup Reference="All"/><EventGroup Reference="Linked"/></EventGroups></Event>
+<Event Id="C2-Sport"><Name>C2-Sport</Name><Duration>1</Duration><Resources><Resource Reference="C2"/></Resources><EventGroups><EventGroup Reference="All"/><EventGroup Reference="Linked"/></EventGroups></Event>
+</Events>
+<Constraints>
+<AssignTimeConstraint Id="AT"><Name>AT</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><EventGroups><EventGroup Reference="All"/></EventGroups></AppliesTo></AssignTimeConstraint>
+<AssignResourceConstraint Id="AR"><Name>AR</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><EventGroups><EventGroup Reference="All"/></EventGroups></AppliesTo><Role>Coach</Role></AssignResourceConstraint>
+<SplitEventsConstraint Id="SP"><Name>SP</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><EventGroups><EventGroup Reference="All"/></EventGroups></AppliesTo><MinimumDuration>1</MinimumDuration><MaximumDuration>2</MaximumDuration><MinimumAmount>1</MinimumAmount><MaximumAmount>2</MaximumAmount></SplitEventsConstraint>
+<SpreadEventsConstraint Id="SE"><Name>SE</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><EventGroups><EventGroup Reference="Maths1"/></EventGroups></AppliesTo><TimeGroups><TimeGroup Reference="Mo"><Minimum>0</Minimum><Maximum>1</Maximum></TimeGroup><TimeGroup Reference="Tu"><Minimum>0</Minimum><Maximum>1</Maximum></TimeGroup></TimeGroups></SpreadEventsConstraint>
+<LinkEventsConstraint Id="LE"><Name>LE</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><EventGroups><EventGroup Reference="Linked"/></EventGroups></AppliesTo></LinkEventsConstraint>
+<AvoidClashesConstraint Id="AC"><Name>AC</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></AppliesTo></AvoidClashesConstraint>
+<AvoidUnavailableTimesConstraint Id="AU"><Name>AU</Name><Required>true</Required><Weight>1</Weight><CostFunction>Linear</CostFunction><AppliesTo><Resources><Resource Reference="T1"/></Resources></AppliesTo><Times><Time Reference="Mo1"/></Times></AvoidUnavailableTimesConstraint>
+<LimitIdleTimesConstraint Id="LI"><Name>LI</Name><Required>false</Required><Weight>3</Weight><CostFunction>Quadratic</CostFunction><AppliesTo><ResourceGroups><ResourceGroup Reference="Everyone"/></ResourceGroups></AppliesTo><TimeGroups><TimeGroup Reference="Mo"/><TimeGroup Reference="Tu"/></TimeGroups><Minimum>0</Minimum><Maximum>0</Maximum></LimitIdleTimesConstraint>
+</Constraints>
+</Instance>
+</Instances>
+</HighSchoolTimetableArchive>

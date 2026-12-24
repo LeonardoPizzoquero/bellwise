@@ -1,0 +1,91 @@
+name: release
+
+# Publishing a GitHub release builds the programs and the Python packages, attaches them to the release, and
+# publishes the packages to PyPI with trusted publishing (OIDC): no API token is stored. PyPI must list this
+# repository, release.yml and the `pypi` environment as a trusted publisher of the project.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag must match the version
+        run: test "$GITHUB_REF_NAME" = "v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "bellwise").version')"
+
+  build:
+    name: build (${{ matrix.name }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, program: bellwise }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, program: bellwise }
+          - { name: windows-x86_64, os: windows-latest, program: bellwise.exe }
+          - { name: macos-arm64, os: macos-latest, program: bellwise }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+      - name: attach the program
+        run: |
+          file="bellwise-${{ matrix.name }}${PROGRAM#bellwise}"
+          cp "target/release/$PROGRAM" "$file"
+          gh release upload "$GITHUB_REF_NAME" "$file"
+        env:
+          PROGRAM: ${{ matrix.program }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: PyO3/maturin-action@v1
+        with:
+          args: --release --out dist
+          manylinux: auto
+      - name: attach the Python package
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.whl
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+
+  source:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: dist
+
+  publish:
+    name: publish to PyPI
+    needs: [build, source]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bellwise/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

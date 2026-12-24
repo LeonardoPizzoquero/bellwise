@@ -1,0 +1,10 @@
+target
+.data
+__pycache__
+*.pyd
+*.so
+.venv
+dist
+.pytest_cache
+.mypy_cache
+.ruff_cache
