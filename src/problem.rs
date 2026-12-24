@@ -1,6 +1,6 @@
 //! A timetabling problem: times, resources, events and the rules about them.
 //!
-//! The readers in [`crate::format`] build it from a file. Rules have a price: a broken *mandatory* rule makes the
+//! The file readers build it from a file. Rules have a price: a broken *mandatory* rule makes the
 //! timetable invalid, and a broken *optional* rule only makes it worse.
 
 use std::fmt;
