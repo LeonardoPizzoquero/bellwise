@@ -8,6 +8,8 @@ use super::{Searcher, Unit};
 use crate::problem::{EventRule, MANDATORY};
 
 const MEMORY_BITS: u32 = 20;
+/// What a clash with a lesson that cannot move adds to the value of a time: more than anything else can.
+const FIXED_FOE: f64 = 1e9;
 
 /// How often each unit, put at each time, pushed out each other unit. Rare collisions of the hash do no harm.
 pub(super) struct Memory(Vec<f32>);
@@ -61,11 +63,12 @@ impl<const W: usize> Searcher<'_, W> {
                 self.refit(unit);
                 self.state.settle();
                 self.foes(unit, &mut foes);
-                if foes.iter().any(|foe| plan.bundles[foe.bundle].fixed) {
-                    continue;
-                }
                 let mut value = (self.mandatory() - self.quarrels(unit)) as f64;
                 for &foe in &foes {
+                    if plan.bundles[foe.bundle].fixed {
+                        value += FIXED_FOE;
+                        continue;
+                    }
                     let foe = self.id(foe);
                     value += absence[foe as usize] as f64 + f64::from(*memory.at(id, start, foe));
                 }
@@ -79,7 +82,8 @@ impl<const W: usize> Searcher<'_, W> {
             self.refit(unit);
             self.state.settle();
             self.foes(unit, &mut foes);
-            for &foe in &foes {
+            // a fixed lesson stays, and so does the clash with it
+            for &foe in foes.iter().filter(|foe| !plan.bundles[foe.bundle].fixed) {
                 *memory.at(id, best.1, self.id(foe)) += 1.0;
                 self.take_out(foe, &mut out);
             }
