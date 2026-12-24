@@ -69,8 +69,8 @@ impl<const W: usize> Mask<W> {
     #[inline]
     pub fn count_between(&self, first: usize, last: usize) -> i64 {
         let mut count = 0;
-        for w in (first >> 6)..=(last >> 6) {
-            let mut word = self.0[w];
+        for (w, &word) in self.0.iter().enumerate().take((last >> 6) + 1).skip(first >> 6) {
+            let mut word = word;
             if w == first >> 6 {
                 word &= !0 << (first & 63);
             }
