@@ -50,6 +50,10 @@ As maiores diferenças: 12,35 contra 125,4 e 6,75 contra 37,77.
 
 Nos 19 problemas que o KHE terminou: 14 vitórias, 2 derrotas e 3 empates.
 
+**A versão 0.1.0**, nas mesmas 44 escolas: 6 melhores, 12 iguais e nenhuma pior contra o FET, com 2 que nenhum dos dois
+resolveu; 19 vitórias, 2 derrotas e 3 empates contra o KHE, com todas as regras obrigatórias cumpridas em 20. As correções
+foram feitas depois de conhecer essas escolas, então as tabelas acima são a comparação justa.
+
 ### Limites
 
 - **Escolas muito apertadas podem ficar sem grade válida.** O resultado diz quais regras foram quebradas. Mais segundos ou outro

@@ -51,6 +51,10 @@ got up to 10 minutes.
 
 On the 19 problems that KHE finished: 14 wins, 2 losses and 3 ties.
 
+**Version 0.1.0**, on the same 44 schools: 6 better, 12 equal and none worse against FET, with 2 that neither solved; 19 wins,
+2 losses and 3 ties against KHE, with every mandatory rule met on 20. Its fixes were made after these schools were known,
+so the tables above are the fair comparison.
+
 ### Limits
 
 - **Very tight schools can stay without a valid timetable.** Then the result says which rules are broken. More seconds
